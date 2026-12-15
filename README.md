@@ -111,7 +111,7 @@ Everything runs on Obsidian's core plugins, so there's nothing extra to install.
 
 ## Upgrading from an earlier version
 
-If your vault still lives inside a clone of this repo at `Obsidian/Working Title/`, read [docs/UPGRADING.md](docs/UPGRADING.md). Your writing stays where it is; the guide covers moving it out and picking up the new dashboard and templates.
+If your vault still lives inside a clone of this repo at `Obsidian/Working Title/`, read [docs/UPGRADING.md](docs/UPGRADING.md) **before you pull**. It has you move the vault out first, so the update can't remove anything from it, then pick up the new dashboard and templates.
 
 ## Customizing
 

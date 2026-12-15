@@ -4,20 +4,22 @@ How to bring an existing setup up to the current version. Written for writers, n
 
 ## From a vault inside the repo (before 0.2.0)
 
-Before 0.2.0, your vault lived inside your clone of this repo, at `Obsidian/Working Title/`, and `make install` copied the skills into `~/.claude/skills/`. Now the skills install as a plugin and your vault lives wherever you like. Your writing doesn't move unless you move it, and nothing in the format of your manuscripts, `Lore/` notes or `_meta/` files changed.
+Before 0.2.0, your vault lived inside your clone of this repo, at `Obsidian/Working Title/`, and `make install` copied the skills into `~/.claude/skills/`. Now the skills install as a plugin and your vault lives wherever you like. Nothing in the format of your manuscripts, `Lore/` notes or `_meta/` files changed.
 
-1. **Save your `CLAUDE.md` edits.** If you filled in the Language, Voice or Preferences sections of the repo's `CLAUDE.md`, copy them somewhere first. That file now holds notes for contributors, so pulling would conflict with your edits (`git stash` works too).
+Do these steps in order: the vault moves out **before** you pull.
 
-2. **Pull.**
+1. **Save your `CLAUDE.md` edits.** If you filled in the Language, Voice or Preferences sections of the repo's `CLAUDE.md`, copy them somewhere, then undo your edits with `git restore CLAUDE.md`. That file now holds notes for contributors, so pulling over your edits would stop with a conflict.
+
+2. **Move your vault out of the repo.** Quit Obsidian, move `Obsidian/Working Title/` to wherever you keep your writing (such as `~/Documents/Writing`), and open it again with **Open folder as vault**. This has to happen before you pull: the update removes the files the repo used to ship inside that folder — the example project and the `.obsidian/` settings files — and you don't want that happening inside your live vault. Move the folder rather than copy it: a copy gets new file times, so your first `/ledger` run would flag every file as pending (harmless, but noisy).
+
+3. **Pull.**
 
    ```bash
    cd <your-clone>
    git pull
    ```
 
-   Your vault folder stays where it was. `Obsidian/` is no longer part of the repo and git ignores it, so nothing you wrote there can be committed by accident.
-
-3. **Move your vault out (recommended).** Move `Obsidian/Working Title/` to wherever you keep your writing, such as `~/Documents/Writing`, and open it again in Obsidian with **Open folder as vault**. Leaving it where it is also works; the skills still find it. Move it rather than copy it: a copy gets new file times, so your first `/ledger` run would flag every file as pending (harmless, but noisy).
+   Git now ignores `Obsidian/`, so if anything is left there, it can't be committed by accident.
 
 4. **Pick up the new vault files.** Copy these from the repo's `starter-vault/` into your vault:
    - `CLAUDE.md` — then paste your Language, Voice and Preferences sections back in at the bottom. This copy is yours; updates never touch it.
