@@ -5,10 +5,23 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Structural lint (frontmatter, guardrails, archive sync, key paths)
+      - name: Structural lint (plugin, skills, starter vault, docs)
         run: make check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate plugin and marketplace with Claude Code
+        run: |
+          npm install --global @anthropic-ai/claude-code
+          claude plugin validate ./plugin
+          claude plugin validate .
+      - name: Build release assets
+        run: make package

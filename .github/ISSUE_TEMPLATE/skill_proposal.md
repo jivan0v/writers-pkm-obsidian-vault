@@ -15,7 +15,7 @@ labels: enhancement, skill
 
 ## Principle check
 
-This project has three load-bearing principles (see [CONTRIBUTING.md](../CONTRIBUTING.md) for the full text). Confirm your proposal respects each:
+This project has three load-bearing principles (see [CONTRIBUTING.md](https://github.com/jivan0v/writers-pkm-obsidian-vault/blob/main/CONTRIBUTING.md) for the full text). Confirm your proposal respects each:
 
 - [ ] **Editorial only** — does not generate prose, dialogue, outlines, premises, or story ideas
 - [ ] **Writer-led** — does not demand input from the writer; nothing required, no nags
@@ -29,4 +29,4 @@ If you can't tick all three, the proposal probably isn't a fit. Open it anyway i
 
 ## Related roadmap items
 
-<!-- If this aligns with or replaces an existing ROADMAP.md item, link it here. -->
+<!-- If this aligns with or replaces an existing docs/ROADMAP.md item, link it here. -->

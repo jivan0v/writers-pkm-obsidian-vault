@@ -1,0 +1,13 @@
+{
+  "name": "writers-pkm",
+  "version": "0.2.0",
+  "description": "Editorial skills for fiction writers who draft in an Obsidian vault: Ledger, Atlas, Warden, Quill, Lens and New Project. They review and flag your writing; they never write prose for you.",
+  "author": {
+    "name": "Eugenio Valdes",
+    "url": "https://github.com/jivan0v"
+  },
+  "homepage": "https://github.com/jivan0v/writers-pkm-obsidian-vault",
+  "repository": "https://github.com/jivan0v/writers-pkm-obsidian-vault",
+  "license": "MIT",
+  "keywords": ["writing", "fiction", "obsidian", "editing", "continuity", "pkm"]
+}

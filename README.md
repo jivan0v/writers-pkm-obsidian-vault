@@ -1,31 +1,48 @@
 # Writer's PKM for Obsidian
 
-A personal knowledge management setup for creative writers, built around an Obsidian vault and a pipeline of Claude Code skills that help keep long-form fiction consistent, well-edited, and readable.
+A personal knowledge management setup for fiction writers: an Obsidian vault plus six Claude skills that help keep long-form fiction consistent, well-edited, and readable. The skills review and flag what you've written. They never write prose for you.
 
-If you write novels or short stories — especially across multiple projects or a shared universe — this gives you a ready-made vault layout, a place to stash ideas, and five editorial agents that know how to work together.
+If you write novels or short stories — especially across multiple projects or a shared universe — this gives you a ready-made vault, a dashboard of your manuscript, and five editorial agents that know how to work together.
 
-> **New here?** Read **[USAGE.md](USAGE.md)** — the writer's handbook. It walks through your first session, every skill, every convention, and recipes for common situations.
+> **New here?** Read the **[Writer's Handbook](docs/USAGE.md)**. It walks through your first session, every skill, every convention, and recipes for common situations.
 
-## What's inside
+## Get started
 
-| Path | Purpose |
-|---|---|
-| `Obsidian/Working Title/` | The Obsidian vault. Rename the folder to whatever you like. |
-| `Obsidian/Working Title/00_Scratchpad/` | Raw ideas and story fragments (`Ideas/`, `Fragments/`). Fragments are prefixed with `SS_`. Nothing here is canon yet. |
-| `Obsidian/Working Title/01_Projects/` | Active writing projects. Each novel or story collection gets its own subfolder. Each novel gets a `Lore/` subfolder. |
-| `Obsidian/Working Title/01_Projects/Example - A City That Forgets/` | Worked example: a 3-chapter short story with populated Atlas, Lore notes, and sample Warden / Quill / Lens reports. Read it to see what the framework produces in practice. |
-| `Obsidian/Working Title/02_Research/` | Research notes that feed any project. |
-| `_skill-sources/` | Editable source for the writing skills (one folder per skill, each with a `SKILL.md`). |
-| `*.skill` | Packaged (zipped) distributable versions of each skill, rebuilt from the sources. |
-| `templates/` | Optional-everything stub files (`_meta/`, `Lore/` notes) that `/new-project` copies when scaffolding a new project. |
-| `Makefile` | One-liner installer (`make install`), archive packager (`make package`), and structural lint (`make check` — also run by CI). Run `make help` to see every target. |
-| `CLAUDE.md` | Instructions Claude Code reads at the start of every session — vault conventions and where you personalize voice/language preferences. |
-| `USAGE.md` | Writer's handbook. Detailed walkthrough for an amateur user — every skill, every convention, recipes for common situations. |
-| `UPGRADING.md` | How to update an existing clone and vault to the current version — what self-heals, what needs a decision. |
+You need [Obsidian](https://obsidian.md) and Claude: Claude Code, or Cowork in the Claude desktop app.
+
+### 1. Install the skills
+
+**Claude Code** (2.1.275 or later) — in a session, run:
+
+```text
+/plugin install writers-pkm --marketplace jivan0v/writers-pkm-obsidian-vault
+```
+
+**claude.ai or Cowork** — go to **Customize → Plugins → Add → Add marketplace**, enter `jivan0v/writers-pkm-obsidian-vault`, then add **writers-pkm** from the list.
+
+Plugin commands carry the plugin's name: `/writers-pkm:ledger`, `/writers-pkm:atlas`, and so on. You can also just ask ("run ledger"). If you'd rather type plain `/ledger` in Claude Code, clone this repo and run `make install` instead of installing the plugin.
+
+Updates: Claude Code doesn't auto-update third-party marketplaces unless you turn it on. Run `/plugin`, open **Marketplaces**, select this one, and turn on auto-update (or choose **Update marketplace** when a release comes out). On claude.ai, use **Check for updates** on the plugin, or turn on **Sync automatically**.
+
+### 2. Create your vault
+
+Download **[writers-vault.zip](https://github.com/jivan0v/writers-pkm-obsidian-vault/releases/latest/download/writers-vault.zip)** from the latest release and unzip it wherever you keep your writing. Rename the folder if you like. Or, from a clone of this repo:
+
+```bash
+make vault DEST="$HOME/Documents/Writing"
+```
+
+Open the folder in Obsidian with **Open folder as vault**. The vault is yours from here on: updating the skills never touches it.
+
+### 3. Run a session
+
+Start Claude Code in the vault folder (or open the folder in Cowork) and run `/ledger`. It tells you what changed since the last run and offers to run the review pipeline. In Obsidian, `Home.md` shows your manuscript at a glance and the latest reports.
+
+Before you start on your own writing, browse the worked example at `01_Projects/Example - A City That Forgets/`: three short chapters with a populated Atlas, Lore notes, and sample Warden, Quill, and Lens reports. Delete it, along with the two example notes in `00_Scratchpad/`, when you're ready.
 
 ## The skill pipeline
 
-Five Claude Code skills, each with a specific role in the editorial pipeline. Invoke them with `/skillname`.
+Five skills, each with a specific role in the editorial pipeline.
 
 ```mermaid
 flowchart LR
@@ -52,7 +69,9 @@ A sixth skill sits outside the pipeline:
 
 | Skill | Command | Role |
 |---|---|---|
-| **New Project** | `/new-project` | Scaffolds a fresh project under `01_Projects/` from `templates/` — asks for title and type, creates `_meta/` (and `Lore/` for novels and collections), then hands off to `/atlas`. No prose, no plot — just folders. |
+| **New Project** | `/new-project` | Scaffolds a fresh project under `01_Projects/` — asks for title and type, creates `_meta/` (and `Lore/` for novels and collections), then hands off to Atlas. No prose, no plot — just folders. |
+
+With the plugin, each command takes the `writers-pkm:` prefix (`/writers-pkm:new-project`).
 
 ### How they fit together
 
@@ -64,73 +83,41 @@ A sixth skill sits outside the pipeline:
 
 Each project has a `_meta/` subfolder where Atlas, Warden, Quill, and Lens write their outputs (e.g. `_meta/warden/Chapter_03_warden.md`). Ledger owns per-file review status in `_meta/status.md`; Atlas owns only the retroactive re-check queue inside that file.
 
-## Install
+## What's in your vault
 
-> **Already using an earlier version?** See **[UPGRADING.md](UPGRADING.md)** — pull, `make install`, run `/ledger`, and the vault files update themselves.
+| Path | What it's for |
+|---|---|
+| `Home.md` | Start page: manuscript status, latest agent reports, scratchpad |
+| `Dashboard.base` | Bases views: Manuscript, Lore, Agent reports, Scratchpad, Recently edited |
+| `00_Scratchpad/` | Raw ideas (`Ideas/`) and story fragments (`Fragments/`, prefixed `SS_`). Nothing here is canon yet. New notes land here by default. |
+| `01_Projects/` | One folder per novel, short story, or collection, with `_meta/` for agent output and `Lore/` where it applies |
+| `02_Research/` | Research notes that feed any project |
+| `_templates/` | Note templates — Chapter, Character, Location, World rule, Timeline, Research note — for Obsidian's *Insert template* command |
+| `CLAUDE.md` | What Claude reads at the start of each session. Fill in the Language, Voice, and Preferences sections at the bottom. |
 
-1. **Clone or generate from this repo.**
-   ```bash
-   git clone https://github.com/jivan0v/writers-pkm-obsidian-vault.git
-   cd writers-pkm-obsidian-vault
-   ```
+Everything runs on Obsidian's core plugins, so there's nothing extra to install. If the dashboard doesn't render, check that **Bases** is on under Settings → Core plugins, or update Obsidian. Community plugins writers often add: Longform (assembling a manuscript), Novel word count, and Typewriter Mode.
 
-2. **Open the vault in Obsidian.** Point Obsidian at `Obsidian/Working Title/` (or rename that folder first). The vault comes with sensible core plugins enabled and a few community plugins declared — Obsidian will prompt you to install them on first open.
+## What's in this repo
 
-3. **Install the skills into Claude Code.** Each skill is a folder under `_skill-sources/` containing a `SKILL.md`. The fastest path is the bundled Makefile:
+| Path | Purpose |
+|---|---|
+| `plugin/` | The `writers-pkm` Claude plugin: one `skills/<name>/SKILL.md` per skill. New Project also carries its `_meta/` stubs. |
+| `.claude-plugin/marketplace.json` | Lets Claude install the plugin straight from this repo |
+| `starter-vault/` | The vault that `make vault` and `writers-vault.zip` hand out |
+| `docs/` | [USAGE.md](docs/USAGE.md) (writer's handbook), [UPGRADING.md](docs/UPGRADING.md), [ROADMAP.md](docs/ROADMAP.md) |
+| `Makefile` | `make vault`, `make install`, `make package`, `make check` — run `make help` for the list |
+| `scripts/check.py` | The structural lint behind `make check` (CI runs it too) |
+| `AGENTS.md`, `CLAUDE.md` | Context for agents working on the framework itself |
 
-   ```bash
-   make install
-   ```
+## Upgrading from an earlier version
 
-   That copies all six skill folders into `~/.claude/skills/`, replacing any previous copy. Override the destination with `make install SKILLS_DIR=/some/other/path`. Restart Claude Code so it picks them up.
+If your vault still lives inside a clone of this repo at `Obsidian/Working Title/`, read [docs/UPGRADING.md](docs/UPGRADING.md) **before you pull**. It has you move the vault out first, so the update can't remove anything from it, then pick up the new dashboard and templates.
 
-   If you'd rather not use `make`, the manual equivalent:
+## Customizing
 
-   ```bash
-   mkdir -p ~/.claude/skills
-   cp -r _skill-sources/ledger       ~/.claude/skills/
-   cp -r _skill-sources/atlas        ~/.claude/skills/
-   cp -r _skill-sources/warden       ~/.claude/skills/
-   cp -r _skill-sources/quill        ~/.claude/skills/
-   cp -r _skill-sources/lens         ~/.claude/skills/
-   cp -r _skill-sources/new-project  ~/.claude/skills/
-   ```
+Your vault's `CLAUDE.md` is the main place to customize: your writing language, how you want Claude to talk to you, house rules. The skills themselves are intentionally generic. To change one, edit `plugin/skills/<skill>/SKILL.md` in a clone, then try it with `claude --plugin-dir ./plugin` (or `make install` for plain commands).
 
-   After restart, `/ledger`, `/atlas`, `/warden`, `/quill`, `/lens`, and `/new-project` will all be available.
-
-   > The `*.skill` files at the repo root are just zipped copies of those folders, provided for environments that distribute skills as single-file archives. If you're installing locally with Claude Code, prefer the folder copy above — the `.skill` archives are there for sharing.
-
-4. **Personalize `CLAUDE.md`.** Edit it to add language preferences, voice notes, or anything you want Claude to know before it touches your writing.
-
-5. **Browse the worked example** at `Obsidian/Working Title/01_Projects/Example - A City That Forgets/`. Three short chapters with a populated Atlas, Lore notes, and sample Warden / Quill / Lens reports. Reading it end-to-end is the fastest way to see what the framework produces. Delete the example project (and the scratchpad notes at `00_Scratchpad/Ideas/EXAMPLE - A City That Forgets.md` and `00_Scratchpad/Fragments/SS_ExampleFragment.md`) whenever you're ready to start writing your own.
-
-## A typical session
-
-1. Run `/ledger` — it scans the vault, tells you which files have changed, and asks whether to run the full pipeline.
-2. Say yes (or pick specific agents). Ledger walks Atlas once per project, then Warden → Quill → Lens per changed file.
-3. Read the reports in each project's `_meta/` folder. They're markdown — open them in Obsidian alongside your draft.
-4. Revise. Repeat.
-
-> **New here?** Read [USAGE.md](USAGE.md) — a detailed handbook for writers covering every skill, every convention (provisional voice markers, severity tiers, Quill's review modes, empty-Atlas fallback messages), and recipes for common situations.
-
-## Personalization
-
-Most of the configuration lives in `CLAUDE.md`. A common edit is adding a `## Language` section describing your primary language so Quill and Lens know to expect translation-artifact phrasing, or a `## Voice` section describing the tone you want Claude to use when responding.
-
-The skills themselves are intentionally generic — if you want to adjust behavior (e.g. different severity thresholds, different output format), edit the corresponding `_skill-sources/<skill>/SKILL.md`. Re-run `make install` (or the equivalent `cp -r` block from the install step above) to push your edits into `~/.claude/skills/`.
-
-If you want to redistribute a modified skill, rebuild its `.skill` archive. To rebuild every archive at once:
-
-```bash
-make package
-```
-
-To rebuild just one:
-
-```bash
-cd _skill-sources
-zip -q ../<skill>.skill <skill>/SKILL.md
-```
+`make package` builds `dist/`: one `.skill` archive per skill (for uploading a single skill to claude.ai), the plugin zip, and the starter vault zip. Each GitHub release attaches the same files.
 
 ## Contributing
 

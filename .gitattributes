@@ -1,2 +1,8 @@
-# Skill archives are zip files — never diff or merge them as text.
-*.skill binary
+# Normalize line endings; shell scripts and the Makefile must stay LF.
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+Makefile text eol=lf
+
+# Show Obsidian Bases files as YAML on GitHub.
+*.base linguist-language=YAML

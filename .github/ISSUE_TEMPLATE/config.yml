@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Read the Writer's Handbook first
-    url: https://github.com/jivan0v/writers-pkm-obsidian-vault/blob/main/USAGE.md
+    url: https://github.com/jivan0v/writers-pkm-obsidian-vault/blob/main/docs/USAGE.md
     about: Most usage questions are answered in USAGE.md — recipes, conventions, and what each skill produces.
   - name: Read CONTRIBUTING.md before proposing changes
     url: https://github.com/jivan0v/writers-pkm-obsidian-vault/blob/main/CONTRIBUTING.md

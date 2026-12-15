@@ -2,10 +2,42 @@
 
 All notable changes to this project will be documented in this file.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Versions are not yet tagged — entries land under **Unreleased** until a release is cut.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Releases are tagged `vX.Y.Z` on GitHub from 0.2.0 on; 0.1.0 is the state of `main` on 2026-07-03, labeled after the fact. Work in progress goes under an `## [Unreleased]` heading above the latest release.
 
-## Unreleased
+## [0.2.0] - 2026-12-15
+
+The framework and the writer's vault are now separate: the skills install as a Claude plugin, and the vault is a starter copy that lives wherever the writer wants. See [docs/UPGRADING.md](docs/UPGRADING.md) to move an existing setup.
+
+### Added
+- **Claude plugin.** The six skills ship as the `writers-pkm` plugin (`plugin/`), listed by a marketplace file at the repo root (`.claude-plugin/marketplace.json`). Claude Code installs it with `/plugin install writers-pkm --marketplace jivan0v/writers-pkm-obsidian-vault`; claude.ai and Cowork add the repo under Customize → Plugins → Add marketplace. Plugin commands are namespaced (`/writers-pkm:ledger`); `make install` still gives plain `/ledger`.
+- **Starter vault and `make vault`.** The vault moved to `starter-vault/` and gets copied wherever the writer wants it (`make vault DEST=...`, or the `writers-vault.zip` release download). Writing never lives inside the framework repo, so updates can't conflict with it or publish it.
+- **Bases dashboard.** `Dashboard.base` has Manuscript, Lore, Agent reports, Scratchpad and Recently edited views, built on Obsidian's core Bases plugin rather than Dataview. `Home.md`, the vault's new start page, embeds three of them. (ROADMAP 4.1)
+- **Note templates with properties** in `_templates/`: Chapter (`status`), Character and Location (`type`, `aliases`), World rule, Timeline and Research note, inserted with Obsidian's core Templates plugin rather than Templater. The old Lore stubs became these templates. (ROADMAP 4.3)
+- **Curated Obsidian settings.** Core plugins only (Bases, Templates, Properties, Outline, Word count and the usual navigation), new notes land in `00_Scratchpad/Ideas/`, and there are no community plugins to hunt down. (ROADMAP 4.2)
+- **Release workflow.** Pushing a `vX.Y.Z` tag that matches `plugin.json` builds the six `.skill` archives, the plugin zip and the starter vault zip, and attaches them to a GitHub release with notes taken from this file. (ROADMAP 6.3)
+- **Properties in the worked example.** Chapters carry a `status`; the Lore notes carry `type`, and Maya's lists `aliases: [Mom]`.
+
+### Changed
+- **Skills find the vault themselves.** Instead of a hard-coded `Obsidian/Working Title/` path, every skill treats the folder that contains `01_Projects/` as the vault root: normally the working folder, or one found up to two levels down for older layouts. Renaming or moving a vault no longer breaks anything.
+- **Skills treat properties as metadata.** A YAML properties block at the top of a note is skipped when reading and when numbering paragraphs, and is never edited. Atlas uses Lore `aliases` when matching names in the chapters.
+- **`/new-project` bundles its `_meta/` stubs** in the skill's own `templates/` folder, so it works from any vault.
+- **Ledger invokes the other skills by whatever name they're installed under** (`atlas`, or `writers-pkm:atlas` from the plugin).
+- **`CLAUDE.md` split by audience.** The vault's `CLAUDE.md` is writer-facing and belongs to the writer: personal Language, Voice and Preferences sections live there, and updates never touch it. The repo's `CLAUDE.md` is for contributors and imports `AGENTS.md`, so writing sessions no longer load maintainer docs.
+- **Docs reorganized.** USAGE, UPGRADING and ROADMAP moved to `docs/`. ROADMAP lists open work only, with a Shipped table. AGENTS.md is trimmed to layout and conventions, and the per-change documentation checklist is shorter. README rewritten around the plugin and the starter vault.
+- **`make check` rewritten in Python** (`scripts/check.py`). It checks that `plugin.json`, the marketplace entry and this file agree on the version; skill frontmatter, including keys claude.ai would reject on upload; ownership contracts; the bundled stubs; the starter vault's structure, settings and dashboard views; and every relative link in the docs. CI also runs `claude plugin validate` and a test `make package`, with a read-only token.
+- **`make package` writes to `dist/`** and zips whole skill folders, so `new-project.skill` carries its templates.
+
+### Removed
+- **Committed `.skill` archives.** They're release downloads now; `make clean` replaces `make clean-archives`.
+- **Personal setup in the shipped Obsidian config:** the Sync core plugin, the AnuPpuccin theme setting, graph view settings, and the community-plugin list (none of those plugins installed themselves).
+- **Maintainer-specific entries in `.gitignore`.**
+
+### Fixed
+- **README no longer says Obsidian will prompt users to install the community plugins.** It never did.
+- **Issue template links** now point at the docs on GitHub instead of relative paths that didn't resolve.
+- **The old in-repo vault location stays ignored.** `/Obsidian/` is in `.gitignore`, so writing left there by older clones can't be committed by accident after upgrading.
+
+## [0.1.0] - 2026-07-03
 
 ### Added
 - **`UPGRADING.md` — user-facing upgrade guide.** Four steps (pull, `make install`, restart, `/ledger`) plus what self-heals automatically (status.md timestamps, atlas.md headers, regenerated reports) and the two situations needing a decision (customized installed skills, hand-edited `_meta/` files). Atlas gains an explicit header self-heal instruction — legacy vocabulary and missing `_Type:` lines are normalized on the next update without dropping content; Ledger already had the equivalent for date-only timestamps. README links the guide from "What's inside" and the Install section; the documentation checklist in AGENTS.md and CONTRIBUTING.md gains an UPGRADING.md row (rule of thumb: prefer self-healing skills, document the healing).
