@@ -1,0 +1,15 @@
+{
+  "name": "writers-pkm-obsidian-vault",
+  "description": "Editorial writing skills for fiction writers who work in Obsidian.",
+  "owner": {
+    "name": "Eugenio Valdes",
+    "url": "https://github.com/jivan0v"
+  },
+  "plugins": [
+    {
+      "name": "writers-pkm",
+      "source": "./plugin",
+      "description": "Ledger, Atlas, Warden, Quill, Lens and New Project: skills that review your drafts for continuity, prose and reader experience. They never write prose for you."
+    }
+  ]
+}

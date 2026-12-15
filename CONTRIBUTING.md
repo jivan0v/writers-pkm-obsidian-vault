@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest. This is a small, opinionated project — a writer's PKM framework built around an Obsidian vault and six Claude Code skills. The bar for contributions is "does this make the writer's experience better without violating the core principles?" If yes, open an issue or a PR.
+Thanks for your interest. This is a small, opinionated project — a writer's PKM framework built around an Obsidian vault and six Claude skills. The bar for contributions is "does this make the writer's experience better without violating the core principles?" If yes, open an issue or a PR.
 
 ## Core principles (read first)
 
@@ -10,18 +10,19 @@ Every change has to respect these. They're load-bearing — they shape what the 
 2. **Writer-led.** The system never demands input from the writer. It surfaces information when asked, never nags. Empty fields are fine. Templates describe what *can* be tracked, not what must be filled in.
 3. **Minimal by default.** Templates and schemas describe possibilities, not requirements. Don't add fields, sections, or steps that the writer must complete. Add gracefully-degrading defaults instead.
 
-If a proposed change can't be done without breaking one of these, it doesn't belong here. Some interesting ideas have been parked in `ROADMAP.md` under "Future considerations" for exactly this reason.
+If a proposed change can't be done without breaking one of these, it doesn't belong here. Some interesting ideas have been parked in [docs/ROADMAP.md](docs/ROADMAP.md) under "Future considerations" for exactly this reason.
 
 ## Project layout (orientation)
 
-- `_skill-sources/<skill>/SKILL.md` — the canonical source for each skill. **This is what you edit.**
-- `*.skill` (at repo root) — packaged zip archives of each skill folder. **Don't edit these directly** — they're built from the sources via `make package`.
-- `Obsidian/Working Title/` — the vault that ships with the framework, including the worked example project under `01_Projects/`.
-- `templates/` — optional-everything stub files copied by `/new-project`.
-- `CLAUDE.md` — project-wide instructions Claude Code reads at the start of every session.
-- `USAGE.md` — the writer's handbook. End-user-facing.
-- `ROADMAP.md` — what's coming, organized by tier and dependency.
+- `plugin/skills/<skill>/SKILL.md` — the canonical source for each skill. **This is what you edit.** New Project also carries its `_meta/` stubs in `plugin/skills/new-project/templates/`.
+- `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` — the plugin manifest and the marketplace entry that lets Claude install the plugin from this repo.
+- `starter-vault/` — the vault writers copy with `make vault`, including the worked example project under `01_Projects/`, the dashboard, note templates and curated Obsidian settings.
+- `docs/` — `USAGE.md` (the writer's handbook), `UPGRADING.md`, `ROADMAP.md`.
 - `CHANGELOG.md` — what's shipped, in Keep-a-Changelog format.
+- `scripts/check.py` — the structural lint behind `make check`.
+- `AGENTS.md` — the bootstrap file for agents working on the framework; the root `CLAUDE.md` imports it.
+
+Built files (`.skill` archives, the plugin zip, the vault zip) aren't committed. `make package` writes them to `dist/`, and the release workflow attaches them to each GitHub release.
 
 ## How to propose a change
 
@@ -38,37 +39,29 @@ Open an issue with a draft entry that follows the existing roadmap item shape: t
 
 ## Editing a skill
 
-1. Edit `_skill-sources/<skill>/SKILL.md`. Never edit the `.skill` archive directly.
+1. Edit `plugin/skills/<skill>/SKILL.md`.
 2. Keep the **editorial-only guardrails block** at the top of the file. It's the structural enforcement of principle #1; later instructions don't override it.
-3. The frontmatter `description:` field follows a four-part shape: (1) one sentence on what the skill does, (2) one sentence on when to invoke, (3) a quoted `Triggers:` list of phrases users might say, (4) a sequencing note where pipeline order matters. Tightness wins — Claude Code matches better against compact, structured descriptions.
-4. **`_meta/` files are agent-owned.** If your change makes a skill write to a file owned by another skill, that's a coupling — refactor instead. (See ROADMAP 3.7 for an example.)
-5. Test locally before committing. Install your edits into a sandbox with:
+3. The frontmatter `description:` field follows a four-part shape: (1) one sentence on what the skill does, (2) one sentence on when to invoke, (3) a quoted `Triggers:` list of phrases users might say, (4) a sequencing note where pipeline order matters. Tightness wins — Claude matches better against compact, structured descriptions.
+4. **Frontmatter stays claude.ai-compatible.** Only `name`, `description`, `license`, `allowed-tools`, `metadata` and `compatibility` are allowed; claude.ai rejects a `.skill` upload with any other key. `make check` enforces this.
+5. **`_meta/` files are agent-owned.** If your change makes a skill write to a file owned by another skill, that's a coupling — refactor instead.
+6. **Don't hard-code vault paths.** Skills find the vault root as the folder that contains `01_Projects/` (see any skill's "Vault location" section). Paths are relative to it.
+7. Test locally before committing. Load your working copy of the plugin for one session, in a throwaway vault, without touching your real install:
 
    ```bash
-   make install SKILLS_DIR=/tmp/test-skills
+   make vault DEST=/tmp/test-vault
+   cd /tmp/test-vault && claude --plugin-dir /path/to/your/clone/plugin
    ```
 
-   That keeps your real `~/.claude/skills/` install untouched. To install the edits for real:
+   For plain `/ledger` commands instead, `make install SKILLS_DIR=/tmp/test-skills` copies the skills into a sandbox folder.
 
-   ```bash
-   make install
-   ```
+   Don't open `starter-vault/` itself in Obsidian or run the pipeline inside it: Obsidian writes its own state files there, and test notes would end up in the repo. Work on a copy.
 
-6. Rebuild the affected `.skill` archive:
-
-   ```bash
-   make package
-   ```
-
-   Commit the source change *and* the rebuilt archive together so distributed copies stay in sync.
-
-7. Run the structural lint before opening the PR (CI runs the same check):
+8. Run the checks before opening the PR (CI runs the same ones):
 
    ```bash
    make check
+   claude plugin validate ./plugin && claude plugin validate .
    ```
-
-   It verifies frontmatter, the guardrails block, ownership contracts, archive↔source sync, and key repo paths.
 
 ## Updating documentation
 
@@ -76,18 +69,21 @@ Open an issue with a draft entry that follows the existing roadmap item shape: t
 
 | File | When to touch it |
 |---|---|
-| **`CHANGELOG.md`** | **Always**, for any user-visible change. Add an entry under `## Unreleased` in `### Added` / `### Changed` / `### Fixed` / `### Removed`. Reference the ROADMAP item id at the end if applicable, e.g. `(ROADMAP 3.9)`. |
-| **`ROADMAP.md`** | If the change ships a roadmap item: append `— **Shipped**` to the item's title line, then add a `**Shipped:**` paragraph describing what landed. Keep the original `**Why:**` text — it documents the original rationale. |
-| **`AGENTS.md`** | If any of: the shipped/remaining picture changes (§7, §8); repo layout changes (§3); skill set or pipeline changes (§4); working conventions change (§9). This is the file an incoming agent reads first — it must reflect reality. |
-| **`README.md`** | If any of: install path changes; pipeline diagram needs updating; the "What's inside" table is out of date; a new top-level file is added; a new user-facing feature is shipped. |
-| **`USAGE.md`** | If any writer-facing behavior changes — new convention (e.g. skip-zone markers), new skill mode (e.g. Quill review modes), new severity tier (e.g. Warden's `Question`), new fallback message, new recipe. The handbook must stay in sync with what the skills actually do. |
-| **`CLAUDE.md`** | Rare. Touch only if vault structure changes, a core principle is clarified, or a new top-level workflow rule applies to every session. |
-| **`UPGRADING.md`** | If your change alters the format of files in users' existing vaults (`status.md`, `atlas.md`, report schemas) or requires action on upgrade. Prefer teaching the skill to self-heal the old format; document the healing here. |
-| **`CONTRIBUTING.md`** | Only if the contributor process itself changes — new tooling, new conventions, new "what won't land" entries. |
+| **`CHANGELOG.md`** | **Always**, for any user-visible change. Add an entry under `## [Unreleased]` (create that heading above the latest release if it isn't there) in `### Added` / `### Changed` / `### Fixed` / `### Removed`. Reference the ROADMAP item id at the end if applicable, e.g. `(ROADMAP 3.9)`. |
+| **`docs/ROADMAP.md`** | If the change ships a roadmap item: remove it from its tier and add it to the Shipped table. |
+| **`docs/USAGE.md`** | If any writer-facing behavior changes — new convention, new skill mode, new severity tier, new fallback message, new recipe, new vault file. The handbook must stay in sync with what the skills actually do. |
+| **`README.md`** | If the install steps, the pipeline, or the "What's in your vault" / "What's in this repo" tables change. |
+| **`docs/UPGRADING.md`** | If your change alters the format of files in writers' existing vaults (`status.md`, `atlas.md`, report schemas), or adds a vault-side file writers need to copy in by hand. Prefer teaching the skill to self-heal the old format; document the healing here. |
+| **`AGENTS.md`** | If the repo layout, the skill set, or the working conventions change. |
+| **`starter-vault/CLAUDE.md`** | Rare: vault structure changes or a core principle is clarified. Writers own their copies, so also say in UPGRADING what to change by hand. |
 
-If the change isn't on the roadmap, skip the ROADMAP update — but the CHANGELOG entry is still required, and the AGENTS / README / USAGE check still applies.
+**Order matters:** update the docs in the same commit (or short series) as the code change. Don't batch documentation into a separate "docs catch-up" PR.
 
-**Order matters:** update the docs in the same commit (or short series) as the code change. Don't batch documentation into a separate "docs catch-up" PR — that's how AGENTS.md drifts out of sync with reality.
+## Releasing
+
+1. Move the `## [Unreleased]` entries in `CHANGELOG.md` under a new `## [X.Y.Z] - YYYY-MM-DD` heading.
+2. Set the same version in `plugin/.claude-plugin/plugin.json`. `make check` fails if the two differ, and plugin users only receive an update when this version changes.
+3. Merge to `main`, then tag it: `git tag vX.Y.Z && git push origin vX.Y.Z`. The release workflow checks the tag against `plugin.json`, builds the archives and publishes the GitHub release with that version's CHANGELOG notes.
 
 ## Commit messages
 
@@ -102,7 +98,7 @@ a skipped region, the affected skills suspend all checks. Lens
 deliberately does NOT honor markers — readers see whatever's on the page.
 ```
 
-If you're including PR co-author trailers (Claude Code, etc.), keep them at the end of the message body.
+If you're including co-author trailers (for example when Claude contributed), keep them at the end of the message body.
 
 ## Style notes for SKILL.md files
 
@@ -116,10 +112,11 @@ If you're including PR co-author trailers (Claude Code, etc.), keep them at the 
 To save everyone time, here are some change types that won't land:
 
 - **AI-drafted prose features** — humanizers, prose generators, dialogue suggestions. Out of scope per principle #1.
-- **Required fields in templates** — anything that adds friction to a writer who just wants to draft. Out of scope per principle #2/#3.
+- **Required fields in templates or properties** — anything that adds friction to a writer who just wants to draft. Out of scope per principles #2 and #3.
 - **Per-skill configuration that has to be set before first use** — defaults must be sensible. Configuration is opt-in.
+- **Community-plugin dependencies in the starter vault** — Obsidian doesn't install them for the writer, so the vault has to work on core plugins alone. Recommending optional plugins in the docs is fine.
 - **External service integrations** (cloud storage, Linear, Notion, etc.) without a clear writer-facing benefit. The vault is local-first.
-- **Heavy test suites or release tooling for v0** — overkill for a solo project. The structural lint (`make check`) and its one-job CI workflow are the intended ceiling here; behavioral skill tests and release automation wait until a second contributor appears.
+- **Heavy test suites** — overkill for a solo project. `make check`, `claude plugin validate` in CI, and the tag-driven release workflow are the intended ceiling; behavioral skill tests wait until a second contributor appears.
 
 ## Questions?
 

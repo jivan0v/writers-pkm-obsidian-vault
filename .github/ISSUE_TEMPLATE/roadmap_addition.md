@@ -1,6 +1,6 @@
 ---
 name: Roadmap addition
-about: Propose a new item for ROADMAP.md (refinement, polish, infrastructure — anything not big enough to be a standalone skill)
+about: Propose a new item for docs/ROADMAP.md (refinement, polish, infrastructure — anything not big enough to be a standalone skill)
 title: "[roadmap] "
 labels: roadmap
 ---
@@ -29,4 +29,4 @@ labels: roadmap
 - [ ] Writer-led
 - [ ] Minimal by default
 
-(See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full text.)
+(See [CONTRIBUTING.md](https://github.com/jivan0v/writers-pkm-obsidian-vault/blob/main/CONTRIBUTING.md) for the full text.)

@@ -1,0 +1,6 @@
+---
+type: research
+source:
+---
+# {{title}}
+

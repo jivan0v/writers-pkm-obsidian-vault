@@ -1,39 +1,27 @@
-# Obsidian — exclude plugin binaries and themes (large, reinstallable)
-# but keep core config files (app.json, community-plugins.json, etc.)
-**/.obsidian/plugins/
-**/.obsidian/themes/
-**/.obsidian/workspace.json
+# Build output from `make package`
+/dist/
 
-# The vault lives at Obsidian/Working Title/, not the repo root.
-# Ignore any Obsidian config that lands at the root.
+# Where the vault lived inside the repo before 0.2.0. Kept ignored so a clone
+# that still holds someone's writing there can't commit it after upgrading.
+/Obsidian/
+
+# Obsidian state, if someone opens the repo or the starter vault in Obsidian.
+# Only the three curated settings files ship with the starter vault.
 /.obsidian/
+/starter-vault/.obsidian/*
+!/starter-vault/.obsidian/app.json
+!/starter-vault/.obsidian/core-plugins.json
+!/starter-vault/.obsidian/templates.json
 
-# Obsidian cache
-**/.keep-the-rhythm/
-
-# Media & attachments — backed up via Google Drive instead
-attachments/
-_media/
-*.png
-*.jpg
-*.jpeg
-*.gif
-*.pdf
-*.mp3
-*.mp4
-*.mov
-
-# Personal writing — this repo is public; these drafts stay local.
-Obsidian/Working Title/00_Scratchpad/Fragments/SS_About Telepaths.md
-Obsidian/Working Title/00_Scratchpad/Fragments/SS_TSO.md
-Obsidian/Working Title/00_Scratchpad/Fragments/SS_Soldier Crash in Strange Planet.md
-
-# Claude Code local state
+# Claude Code local state and personal instructions
 .claude/
+CLAUDE.local.md
+
+# Python virtual environments
+.venv/
 
 # JetBrains IDE config
 /.idea/
 
-# macOS system files
+# macOS
 .DS_Store
-**/.DS_Store

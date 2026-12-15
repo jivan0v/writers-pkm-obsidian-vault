@@ -18,9 +18,10 @@ labels: bug
 ## Environment
 
 - OS:
-- Claude Code version:
+- Where you run the skills (Claude Code / Cowork / claude.ai) and its version:
+- Installed via (plugin / `make install`):
+- Plugin version (`claude plugin list`) or commit:
 - Which skill (if applicable):
-- Skill version / commit:
 
 ## Logs or output
 

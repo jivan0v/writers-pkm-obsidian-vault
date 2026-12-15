@@ -21,17 +21,18 @@ For changes that touch a skill or add behavior. Skip if this is purely docs / ty
 ## Checklist
 
 **Code / build:**
-- [ ] Source edited under `_skill-sources/<skill>/SKILL.md` (not the `.skill` archive directly)
-- [ ] `make package` run if any skill source changed; rebuilt archive committed
-- [ ] Tested locally (`make install SKILLS_DIR=/tmp/test-skills` for sandbox testing)
+- [ ] Skill changes made in `plugin/skills/<skill>/SKILL.md`
+- [ ] `make check` passes (and `claude plugin validate ./plugin` if you have Claude Code)
+- [ ] Tested in a throwaway vault (`make vault DEST=/tmp/test-vault`, then `claude --plugin-dir <clone>/plugin`)
 
-**Documentation** (see [CONTRIBUTING.md → Updating documentation](../CONTRIBUTING.md#updating-documentation) for triggers):
-- [ ] `CHANGELOG.md` — entry added under `## Unreleased` (always required for user-visible changes)
-- [ ] `ROADMAP.md` — marked **Shipped** with a `**Shipped:**` paragraph (if this ships a roadmap item)
-- [ ] `AGENTS.md` — §7 / §8 / §3 / §9 updated if the shipped picture, repo layout, or working conventions changed
-- [ ] `README.md` — updated if install, pipeline diagram, "What's inside" table, or a user-facing feature changed
-- [ ] `USAGE.md` — updated if any writer-facing behavior changed (new convention, mode, severity tier, recipe)
-- [ ] `CLAUDE.md` — updated if vault structure, a core principle, or a top-level workflow rule changed (rare)
+**Documentation** (see [CONTRIBUTING.md → Updating documentation](https://github.com/jivan0v/writers-pkm-obsidian-vault/blob/main/CONTRIBUTING.md#updating-documentation) for triggers):
+- [ ] `CHANGELOG.md` — entry added under `## [Unreleased]` (always required for user-visible changes)
+- [ ] `docs/ROADMAP.md` — item moved to the Shipped table (if this ships a roadmap item)
+- [ ] `docs/USAGE.md` — updated if any writer-facing behavior changed (new convention, mode, severity tier, recipe, vault file)
+- [ ] `README.md` — updated if install steps, the pipeline, or the "What's in your vault / this repo" tables changed
+- [ ] `docs/UPGRADING.md` — updated if writers' existing vault files change format or need a manual step
+- [ ] `AGENTS.md` — updated if the repo layout, skill set, or working conventions changed
+- [ ] `starter-vault/CLAUDE.md` — updated if vault structure or a core principle changed (rare)
 
 ## Notes for reviewer
 
